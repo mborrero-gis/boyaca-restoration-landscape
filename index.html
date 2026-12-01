@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnosing a Degraded Andean Landscape: Villa de Leyva, Boyacá | Mariana Borrero</title>
+<meta name="description" content="Four maps follow one degraded Andean landscape in Boyacá, Colombia, from regional rainfall to watershed, land cover and forest loss, as a baseline for restoration planning. ArcGIS Pro + open data.">
+<meta property="og:title" content="Diagnosing a Degraded Andean Landscape: Villa de Leyva, Boyacá">
+<meta property="og:description" content="Rainfall, watershed, land cover and forest loss in one landscape, as a baseline for restoration planning.">
+<meta property="og:image" content="thumbs/BL04_forest_loss_v1.jpg">
+<style>
+  :root{
+    --bg:#1E211B; --panel:#272B23; --line:#3A3F34;
+    --paper:#F4F1EA; --ink:#E9E5DA; --muted:#A9A79C;
+    --moss:#7F9B66; --moss-d:#4F6B3A; --ochre:#C08A3E; --terra:#C7714F; --water:#5B7F95;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+  a{color:var(--moss)}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+  header{padding:72px 0 40px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ochre);font-weight:600}
+  h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(32px,5vw,52px);line-height:1.1;margin:12px 0 16px;color:var(--paper)}
+  .lead{font-size:19px;color:var(--ink);max-width:780px;margin:0 0 28px}
+  .stats{display:flex;flex-wrap:wrap;gap:28px 48px;margin:8px 0 0;padding:0;list-style:none}
+  .stats b{display:block;font-family:Georgia,serif;font-size:30px;color:var(--terra);line-height:1.1}
+  .stats span{font-size:13px;color:var(--muted)}
+  section{padding:56px 0;border-bottom:1px solid var(--line)}
+  h2{font-family:Georgia,serif;font-size:26px;color:var(--paper);margin:0 0 20px}
+
+  /* chapter navigation */
+  .chapters{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+  .chap-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;color:inherit;transition:transform .15s,border-color .15s;display:block}
+  .chap-card:hover,.chap-card:focus-visible{transform:translateY(-3px);border-color:var(--moss);outline:none}
+  .chap-card img{width:100%;aspect-ratio:1650/1275;object-fit:cover;display:block;background:var(--paper)}
+  .chap-card .body{padding:12px 14px 16px}
+  .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ochre);font-weight:600}
+  .chap-card h3{font-family:Georgia,serif;font-size:17px;line-height:1.25;margin:4px 0 0;color:var(--paper)}
+
+  /* chapter */
+  .chapter-head{max-width:820px;margin-bottom:24px}
+  .chapter-head .num{font-family:Georgia,serif;font-size:15px;color:var(--terra)}
+  .chapter-head h2{margin:4px 0 8px;font-size:clamp(24px,3.2vw,32px);line-height:1.2}
+  .chapter-head .q{font-size:17px;color:var(--muted);margin:0}
+  .map-btn{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper);cursor:zoom-in}
+  .map-btn img{width:100%;display:block}
+  .map-btn:hover,.map-btn:focus-visible{border-color:var(--moss);outline:none}
+  .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px;margin-top:28px}
+  .cols h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);margin:0 0 8px}
+  .cols p,.cols li{font-size:15px}
+  .cols p{margin:0}
+  .cols ul,.cols ol{margin:0;padding-left:18px}
+  .cols li{margin-bottom:4px}
+  .result li b{color:var(--paper)}
+  .note{margin-top:14px;border-left:3px solid var(--ochre);padding:6px 0 6px 12px;font-size:14px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .chips span{border:1px solid var(--line);border-radius:999px;padding:3px 12px;font-size:13px;color:var(--ink)}
+  .service{margin-top:28px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+  .service h4{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--ochre);margin:0 0 6px}
+  .service p{margin:0;font-size:15px}
+
+  /* field-scale card */
+  .fs{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+  .fs h3{font-family:Georgia,serif;font-size:22px;line-height:1.25;color:var(--paper);margin:6px 0 10px}
+  .fs p,.fs li{font-size:15px}
+  .fs ul{padding-left:18px;margin:8px 0 0}
+
+  .contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:28px}
+  .contact h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--moss);margin:0 0 8px}
+  .contact p,.contact li{font-size:15px}
+  .contact ul{margin:0;padding-left:18px}
+  .btn{display:inline-block;padding:8px 16px;border-radius:6px;border:1px solid var(--moss);color:var(--paper);text-decoration:none;font-size:14px;background:transparent;cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--moss-d);border-color:var(--moss-d)}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  footer{padding:40px 0 64px;color:var(--muted);font-size:14px}
+  footer .cite{font-size:13px}
+
+  /* lightbox */
+  dialog{border:0;padding:0;max-width:1400px;width:calc(100% - 32px);background:var(--panel);color:var(--ink);border-radius:12px}
+  dialog::backdrop{background:rgba(10,12,9,.86)}
+  dialog img{width:100%;max-height:calc(100vh - 140px);object-fit:contain;display:block;background:var(--paper)}
+  .lb-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;flex-wrap:wrap}
+  .lb-bar span{font-size:14px;color:var(--paper)}
+  .close{position:absolute;top:10px;right:12px;background:rgba(30,33,27,.85);color:var(--paper);border:0;border-radius:50%;width:36px;height:36px;font-size:20px;cursor:pointer}
+  @media (max-width:600px){header{padding:44px 0 32px}.lead{font-size:17px}.stats b{font-size:26px}section{padding:40px 0}}
+  @media (max-width:860px){.fs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="eyebrow">Restoration baseline · Open data · ArcGIS Pro</div>
+    <h1>Diagnosing a degraded Andean landscape: Villa de Leyva, Boyacá, Colombia</h1>
+    <p class="lead">The semi-arid valley of Villa de Leyva, Sáchica and Sutamarchán is one of the most degraded landscapes in the Colombian Andes, with eroded soils and scattered forest remnants. Four maps follow this one landscape from regional rainfall down to forest change, as a baseline for restoration planning.</p>
+    <ul class="stats">
+      <li><b>~400 mm</b><span>rain in 90 days in the driest valley</span></li>
+      <li><b>515.9 km²</b><span>watershed characterized</span></li>
+      <li><b>51%</b><span>bare soil and sparse vegetation</span></li>
+      <li><b>1,080 ha</b><span>forest lost, 2017–2021</span></li>
+    </ul>
+  </div>
+</header>
+
+<main>
+  <section id="chapters" aria-label="Chapters">
+    <div class="wrap">
+      <h2>Four chapters, one landscape</h2>
+      <div class="chapters">
+        <a class="chap-card" href="#climate"><img loading="lazy" src="thumbs/BL01_precipitation_90d_v1.jpg" alt="Accumulated precipitation map – thumbnail"><div class="body"><div class="tag">01 · Climate</div><h3>How much rain reaches the valley</h3></div></a>
+        <a class="chap-card" href="#watershed"><img loading="lazy" src="thumbs/BL02_watershed_v1.jpg" alt="Watershed morphometry map – thumbnail"><div class="body"><div class="tag">02 · Watershed</div><h3>How water moves through the landscape</h3></div></a>
+        <a class="chap-card" href="#landcover"><img loading="lazy" src="thumbs/BL03_land_cover_v1.jpg" alt="Land cover classification map – thumbnail"><div class="body"><div class="tag">03 · Land cover</div><h3>What covers the land today</h3></div></a>
+        <a class="chap-card" href="#forestloss"><img loading="lazy" src="thumbs/BL04_forest_loss_v1.jpg" alt="Forest cover loss map – thumbnail"><div class="body"><div class="tag">04 · Forest loss</div><h3>Where the forest was lost</h3></div></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 1 -->
+  <section id="climate">
+    <div class="wrap">
+      <div class="chapter-head">
+        <div class="num">Chapter 01 · Climate</div>
+        <h2>Accumulated precipitation, last 90 days: Ricaurte Province</h2>
+        <p class="q">How much rain reaches the valley?</p>
+      </div>
+      <button class="map-btn" data-i="0" aria-label="Open accumulated precipitation map full size"><img loading="lazy" src="maps/BL01_precipitation_90d_v1.jpg" alt="Map of accumulated precipitation over 90 days in Ricaurte Province, Boyacá, with isohyets every 50 mm"></button>
+      <p class="hint">Click the map to view it full size.</p>
+      <div class="cols">
+        <div>
+          <h4>Problem</h4>
+          <p>Restoration in a dry valley depends on where and how much it rains. Ricaurte Province contains the study valley, and satellite rainfall is the only spatially continuous source in an area with few weather stations.</p>
+        </div>
+        <div>
+          <h4>Method</h4>
+          <ol>
+            <li>90-day total from NASA GPM IMERG Late Daily (~11 km) in Climate Engine (17 Aug – 14 Nov 2026).</li>
+            <li>Grid to points, Kriging interpolation to a 30 m surface (compared with IDW).</li>
+            <li>Clipped to Ricaurte Province (13 municipalities, DANE MGN).</li>
+            <li>Isohyets every 50 mm and a mean daily rainfall raster.</li>
+          </ol>
+        </div>
+        <div class="result">
+          <h4>Result</h4>
+          <ul>
+            <li><b>396.7 – 1,125.4 mm</b> in 90 days (mean 743.3 mm; 4.4 – 12.5 mm/day).</li>
+            <li>A strong north–south gradient: <b>above 1,000 mm</b> in the north (Santana, Chitaraque, San José de Pare).</li>
+            <li>The driest sector, <b>close to 400 mm</b>, is the Sáchica – Sutamarchán – Ráquira – Villa de Leyva valley, the same degraded area studied in the next chapters.</li>
+          </ul>
+          <p class="note">Satellite estimates are not calibrated with ground stations; values are approximate and should be checked against IDEAM station data.</p>
+        </div>
+      </div>
+      <div class="cols">
+        <div>
+          <h4>Tools &amp; data</h4>
+          <div class="chips"><span>ArcGIS Pro</span><span>Climate Engine</span><span>NASA GPM IMERG</span><span>Kriging</span><span>DANE MGN</span><span>EPSG:9377</span></div>
+        </div>
+      </div>
+      <div class="service">
+        <div><h4>What I can do for you</h4><p>Rainfall and climate maps for a municipality, province or watershed, from free satellite data.</p></div>
+        <div><h4>Deliverables</h4><p>Interpolated precipitation raster, isohyet layer, print-ready map, short summary of patterns and limitations.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 2 -->
+  <section id="watershed">
+    <div class="wrap">
+      <div class="chapter-head">
+        <div class="num">Chapter 02 · Watershed</div>
+        <h2>Watershed characterization for restoration planning: Moniquirá River Basin</h2>
+        <p class="q">How does water move through the landscape?</p>
+      </div>
+      <button class="map-btn" data-i="1" aria-label="Open watershed morphometry map full size"><img loading="lazy" src="maps/BL02_watershed_v1.jpg" alt="Map of the Moniquirá River Basin with elevation, Strahler stream network and basin outlet"></button>
+      <p class="hint">Click the map to view it full size.</p>
+      <div class="cols">
+        <div>
+          <h4>Problem</h4>
+          <p>To restore degraded land you need to know how water drains across the landscape, how steep the slopes are and where erosion pressure concentrates.</p>
+        </div>
+        <div>
+          <h4>Method</h4>
+          <ol>
+            <li>Copernicus GLO-30 DEM (30 m) from OpenTopography.</li>
+            <li>Fill → Flow Direction (D8) → Flow Accumulation (≥ 1,000 cells, ~0.9 km²).</li>
+            <li>Stream network ordered by Strahler; outlet identified by node topology.</li>
+            <li>Watershed delineation and morphometric parameters: area, shape, slope, drainage density, hypsometry.</li>
+          </ol>
+        </div>
+        <div class="result">
+          <h4>Result</h4>
+          <ul>
+            <li>Basin area <b>515.88 km²</b>, perimeter 126.73 km, compactness index 1.57 (elongated basin).</li>
+            <li>Mean basin slope <b>21.4%</b>, with slopes above 30–40% on the valley edges and below 10% on the valley floor.</li>
+            <li>Drainage density <b>0.80 km/km²</b>; about 39% of the basin lies below 2,285 m (valley and foothills) and only 1.5% above 3,190 m (páramo).</li>
+          </ul>
+        </div>
+      </div>
+      <div class="cols">
+        <div>
+          <h4>Tools &amp; data</h4>
+          <div class="chips"><span>ArcGIS Pro</span><span>Spatial Analyst – Hydrology</span><span>Copernicus GLO-30</span><span>OpenTopography</span></div>
+        </div>
+      </div>
+      <div class="service">
+        <div><h4>What I can do for you</h4><p>Watershed delineation and morphometric analysis for restoration, water or land-planning projects.</p></div>
+        <div><h4>Deliverables</h4><p>Basin and stream network layers (GDB/shapefile), print-ready map, morphometry table, short technical report.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 3 -->
+  <section id="landcover">
+    <div class="wrap">
+      <div class="chapter-head">
+        <div class="num">Chapter 03 · Land cover</div>
+        <h2>Land cover classification with Landsat 8: supervised SVM</h2>
+        <p class="q">What covers the land today?</p>
+      </div>
+      <button class="map-btn" data-i="2" aria-label="Open land cover classification map full size"><img loading="lazy" src="maps/BL03_land_cover_v1.jpg" alt="Land cover map of the Villa de Leyva valley classified from Landsat 8 with four classes and no-data areas"></button>
+      <p class="hint">Click the map to view it full size.</p>
+      <div class="cols">
+        <div>
+          <h4>Problem</h4>
+          <p>A restoration baseline needs to know how much of the landscape is bare or sparsely vegetated versus covered by dense vegetation.</p>
+        </div>
+        <div>
+          <h4>Method</h4>
+          <ol>
+            <li>Landsat 8 C2 L1 scene (path/row 008/056, 3 Feb 2020); TOA reflectance and cloud/shadow mask from QA_PIXEL.</li>
+            <li>Spectral indices (NDVI, NDWI), band combinations and principal component analysis (3 components = 99.4% of the information).</li>
+            <li>Supervised classification with SVM and Random Trees (143 training samples, 4 classes).</li>
+            <li>Accuracy assessed twice: against the training samples and against an independent reference (Esri Land Cover 2020, 10 m).</li>
+            <li>Vectorized the result and calculated area per class in hectares.</li>
+          </ol>
+        </div>
+        <div class="result">
+          <h4>Result</h4>
+          <ul>
+            <li><b>Bare soil and sparse vegetation: 51.1%</b> of the classified area (22,776 ha).</li>
+            <li>Dense vegetation 34.8% (15,533 ha), urban areas 7.4%, crops and pastures 6.7%.</li>
+            <li>27% of the area had no data because of clouds and shadows.</li>
+          </ul>
+          <p class="note">Honest accuracy check: against the independent reference, agreement is moderate for vegetation versus soil (67%) but low for the four detailed classes (55.5%, Kappa 0.28). The map is reliable as a vegetation/soil split; the crops and pastures area should be read with caution.</p>
+        </div>
+      </div>
+      <div class="cols">
+        <div>
+          <h4>Tools &amp; data</h4>
+          <div class="chips"><span>ArcGIS Pro</span><span>Image Classification</span><span>Landsat 8 OLI (USGS)</span><span>Esri Land Cover 2020</span><span>Python (verification)</span></div>
+        </div>
+      </div>
+      <div class="service">
+        <div><h4>What I can do for you</h4><p>Land cover classification from satellite imagery, with an honest accuracy assessment against independent reference data.</p></div>
+        <div><h4>Deliverables</h4><p>Classified raster and polygons, area table by class (ha), accuracy report, print-ready map.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Chapter 4 -->
+  <section id="forestloss">
+    <div class="wrap">
+      <div class="chapter-head">
+        <div class="num">Chapter 04 · Forest loss</div>
+        <h2>Forest cover loss, 2017–2021</h2>
+        <p class="q">Where was the forest lost, and what replaced it?</p>
+      </div>
+      <button class="map-btn" data-i="3" aria-label="Open forest cover loss map full size"><img loading="lazy" src="maps/BL04_forest_loss_v1.jpg" alt="Map of forest loss between 2017 and 2021 by new land cover, over remaining forest in 2021"></button>
+      <p class="hint">Click the map to view it full size.</p>
+      <div class="cols">
+        <div>
+          <h4>Problem</h4>
+          <p>Knowing where forest disappeared, and what replaced it, shows where restoration and protection are most urgent.</p>
+        </div>
+        <div>
+          <h4>Method</h4>
+          <ol>
+            <li>Esri / Impact Observatory Sentinel-2 Land Cover (10 m) for 2017 and 2021, clipped to the study area.</li>
+            <li>Categorical change detection (forest → non-forest), excluding cloud pixels.</li>
+            <li>Converted loss to polygons and calculated area per transition in hectares.</li>
+          </ol>
+        </div>
+        <div class="result">
+          <h4>Result</h4>
+          <ul>
+            <li><b>1,080.31 ha</b> of forest lost, about <b>8%</b> of the 2017 forest (13,360 ha), in 8,879 small, scattered patches.</li>
+            <li>Forest was mostly replaced by <b>grassland/shrubland (690.7 ha; 63.9%)</b>, followed by a "built-up" class (254.0 ha; 23.5%) and cropland (131.4 ha; 12.2%).</li>
+            <li>The pattern points to gradual degradation and conversion to pasture on slopes and forest edges, not large clearings.</li>
+          </ul>
+          <p class="note">The "built-up" transition is likely bare or eroded soil misclassified by the product. Total forest also shows a net gain (~3,845 ha), partly due to classification differences between years.</p>
+        </div>
+      </div>
+      <div class="cols">
+        <div>
+          <h4>Tools &amp; data</h4>
+          <div class="chips"><span>ArcGIS Pro</span><span>Change Detection Wizard</span><span>Esri / Impact Observatory 10 m Land Cover</span></div>
+        </div>
+      </div>
+      <div class="service">
+        <div><h4>What I can do for you</h4><p>Forest and land cover change analysis between two dates, with area statistics by transition.</p></div>
+        <div><h4>Deliverables</h4><p>Change raster and polygons, transition table (ha and %), print-ready map, short interpretation including data limitations.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Field-scale work -->
+  <section id="fieldscale">
+    <div class="wrap">
+      <h2>Field-scale work</h2>
+      <div class="fs">
+        <div>
+          <button class="map-btn" data-i="4" aria-label="Open environmental zoning map full size"><img loading="lazy" src="maps/FS01_drone_zoning_v1.jpg" alt="Environmental zoning map of a wetland in Tocancipá digitized from a drone orthophoto, with seven zones"></button>
+          <p class="hint">Click the map to view it full size.</p>
+        </div>
+        <div>
+          <div class="tag">Drone orthophoto · Manual digitizing</div>
+          <h3>Environmental zoning from a drone orthophoto: Tocancipá, Cundinamarca</h3>
+          <p>A 62 ha wetland divided into seven management zones by visual interpretation of a high-resolution drone orthophoto, digitized at approx. 1:1,500 – 1:3,500, with overlaps removed and areas calculated in hectares.</p>
+          <ul>
+            <li>127 polygons, 61.96 ha, no overlaps.</li>
+            <li>Grassland/herbaceous 67.1% (restoration zone).</li>
+            <li>Water bodies, aquatic vegetation and shrubs 18.9% (preservation, protection and conservation core).</li>
+            <li>Disturbed areas 7.7% (recovery); trails and infrastructure 6.3% (public and institutional use).</li>
+          </ul>
+          <div class="chips" style="margin-top:14px"><span>ArcGIS Pro editing</span><span>Drone orthophoto (provided by Escuela Ambiental GIS)</span></div>
+          <p class="note">What I can do for you: detailed zoning and mapping from drone or high-resolution imagery for management plans.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap contact">
+      <div>
+        <h3>Work with me</h3>
+        <p>I am a biologist specializing in ecological restoration and GIS. I turn open satellite and field data into clear maps and numbers that support restoration and land-planning decisions.</p>
+        <div class="actions">
+          <a class="btn primary" href="https://www.linkedin.com/in/mariana-borrero-71008876">Contact me on LinkedIn</a>
+          <a class="btn" href="https://mborrero-gis.github.io/thailand-birds/">See also: Thailand Birds atlas</a>
+        </div>
+      </div>
+      <div>
+        <h3>Services</h3>
+        <ul>
+          <li>Watershed delineation and morphometry</li>
+          <li>Land cover classification with accuracy assessment</li>
+          <li>Forest and land cover change analysis</li>
+          <li>Rainfall and climate maps from satellite data</li>
+          <li>Zoning from drone or high-resolution imagery</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><strong style="color:var(--paper)">Mariana Borrero</strong> · Biologist &amp; GIS Analyst · <a href="https://www.linkedin.com/in/mariana-borrero-71008876">LinkedIn</a> · <a href="https://github.com/mborrero-gis">GitHub</a></p>
+    <p class="cite">Developed as part of the Escuela Ambiental GIS certification (2026). All analyses in ArcGIS Pro. Data: NASA GPM IMERG via Climate Engine; Copernicus GLO-30 DEM via OpenTopography; Landsat 8 (USGS); Esri / Impact Observatory Sentinel-2 Land Cover; DANE MGN boundaries; basemaps by Esri. Drone orthophoto provided by Escuela Ambiental GIS.</p>
+  </div>
+</footer>
+
+<dialog id="lb" aria-label="Map viewer">
+  <button class="close" aria-label="Close" onclick="lb.close()">×</button>
+  <img id="lb-img" alt="">
+  <div class="lb-bar">
+    <button class="btn" onclick="step(-1)">← Previous</button>
+    <span id="lb-cap"></span>
+    <div style="display:flex;gap:10px">
+      <a class="btn" id="lb-full" target="_blank" rel="noopener">Open image</a>
+      <button class="btn" onclick="step(1)">Next →</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+const MAPS = [
+  {f:"BL01_precipitation_90d_v1", t:"01 · Accumulated precipitation, last 90 days"},
+  {f:"BL02_watershed_v1",         t:"02 · Watershed morphometry, Moniquirá River Basin"},
+  {f:"BL03_land_cover_v1",        t:"03 · Land cover, supervised SVM"},
+  {f:"BL04_forest_loss_v1",       t:"04 · Forest cover loss, 2017–2021"},
+  {f:"FS01_drone_zoning_v1",      t:"Field-scale · Environmental zoning, Tocancipá"}
+];
+const lb = document.getElementById("lb");
+let cur = 0;
+function show(i){
+  cur = (i + MAPS.length) % MAPS.length; const m = MAPS[cur];
+  const img = document.getElementById("lb-img");
+  img.src = `maps/${m.f}.jpg`; img.alt = m.t + " – map";
+  document.getElementById("lb-cap").textContent = m.t;
+  document.getElementById("lb-full").href = `maps/${m.f}.jpg`;
+  if (!lb.open) lb.showModal();
+}
+function step(d){ show(cur + d); }
+document.querySelectorAll(".map-btn").forEach(b => b.addEventListener("click", () => show(+b.dataset.i)));
+document.addEventListener("keydown", e => { if(!lb.open) return; if(e.key==="ArrowRight") step(1); if(e.key==="ArrowLeft") step(-1); });
+lb.addEventListener("click", e => { if(e.target===lb) lb.close(); });
+</script>
+</body>
+</html>
